@@ -21,7 +21,7 @@ Promise.all([
     )
     .then(([packs, imageSet, cachedPacksSet]) => {
         const packsPromises = Promise.all(
-            packs.map(pack => fetchPack(cachedPacksSet, pack.id))
+            packs.map(pack => fetchPack(cachedPacksSet, pack))
         );
         return Promise.all([packsPromises, Promise.resolve(imageSet)]);
     })

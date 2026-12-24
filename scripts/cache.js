@@ -9,14 +9,26 @@ export const createDirectory = path =>
 export const getFileListSet = path =>
     fs.promises.readdir(path).then(files => Promise.resolve(new Set(files)));
 
-export const fetchPack = (cachedPacksSet, packId) => {
+// because coverPhoto returned from index is correct url
+// but url returned from show route is outdated
+const mergePack = (indexPack, showPack) => {
+    return {
+        ...showPack,
+        coverPhoto: indexPack.coverPhoto,
+    };
+};
+
+export const fetchPack = (cachedPacksSet, pack) => {
+    const packId = pack.id;
+
     const cachedPackFilename = `${packId}.json`;
     const cachedPackPath = path.join(API_CACHE_DIR, cachedPackFilename);
 
     if (cachedPacksSet.has(cachedPackFilename)) {
         return fs.promises
             .readFile(cachedPackPath, 'utf-8')
-            .then(contents => Promise.resolve(JSON.parse(contents)));
+            .then(contents => Promise.resolve(JSON.parse(contents)))
+            .then(showPack => mergePack(pack, showPack));
     }
 
     return fetch(`${API_PATH}/${packId}`)
@@ -24,6 +36,6 @@ export const fetchPack = (cachedPacksSet, packId) => {
         .then(json =>
             fs.promises
                 .writeFile(cachedPackPath, JSON.stringify(json))
-                .then(() => Promise.resolve(json))
+                .then(() => mergePack(pack, json))
         );
 };
