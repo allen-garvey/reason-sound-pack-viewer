@@ -7,7 +7,6 @@
             </svg>
         </button>
         <picture>
-            <!-- <source :srcset="src.webp" type="image/webp" /> -->
             <img
                 :src="src.original"
                 :alt="altText"

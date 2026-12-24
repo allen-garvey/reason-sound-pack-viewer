@@ -52,7 +52,6 @@ export const getPacks = () =>
                 pack.author = author;
                 pack.previewUrl = generatePreviewUrl(pack.previewUrl);
                 pack.coverPhoto = {
-                    webp: `/images/pack-${id}.webp`,
                     original: `${pack.coverPhoto}_small`,
                 };
                 pack.patches = pack.patches.map(patch => {

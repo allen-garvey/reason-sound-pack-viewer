@@ -1,50 +1,24 @@
 import fs from 'fs';
 import path from 'path';
 import { normalizeApiJson } from './normalize-api-json.js';
-import { API_PATH, IMAGES_DIR, API_CACHE_DIR } from './values.js';
+import { API_PATH, API_CACHE_DIR } from './values.js';
 import { getFileListSet, createDirectory, fetchPack } from './cache.js';
-import { getFetchAndSaveImageForPack, getPackImageName } from './images.js';
 
 const OUTPUT_DIR = path.join(import.meta.dirname, '..', 'public');
 
-Promise.all([
-    fetch(`${API_PATH}/`),
-    createDirectory(IMAGES_DIR),
-    createDirectory(API_CACHE_DIR),
-])
-    .then(([res]) =>
-        Promise.all([
-            res.json(),
-            getFileListSet(IMAGES_DIR),
-            getFileListSet(API_CACHE_DIR),
-        ])
-    )
-    .then(([packs, imageSet, cachedPacksSet]) => {
+Promise.all([fetch(`${API_PATH}/`), createDirectory(API_CACHE_DIR)])
+    .then(([res]) => Promise.all([res.json(), getFileListSet(API_CACHE_DIR)]))
+    .then(([packs, cachedPacksSet]) => {
         const packsPromises = Promise.all(
             packs.map(pack => fetchPack(cachedPacksSet, pack))
         );
-        return Promise.all([packsPromises, Promise.resolve(imageSet)]);
+        return Promise.all([packsPromises]);
     })
-    .then(([packs, imageSet]) => {
-        // const packsThatNeedImages = packs.filter(pack => {
-        //     const imageName = getPackImageName(pack);
-        //     return !imageSet.has(imageName);
-        // });
-        // console.log(
-        //     `Fetching images for ${packsThatNeedImages.length} pack(s).`
-        // );
-        // const promises = packsThatNeedImages.map(pack =>
-        //     getFetchAndSaveImageForPack(pack)
-        // );
-        const promises = [];
-        promises.push(
-            fs.promises.writeFile(
-                path.join(OUTPUT_DIR, 'packs.json'),
-                JSON.stringify(normalizeApiJson(packs))
-            )
+    .then(([packs]) => {
+        return fs.promises.writeFile(
+            path.join(OUTPUT_DIR, 'packs.json'),
+            JSON.stringify(normalizeApiJson(packs))
         );
-
-        return Promise.all(promises);
     })
     .then(() => {
         console.log('Hydration complete.');
