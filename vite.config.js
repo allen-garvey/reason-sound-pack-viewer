@@ -23,6 +23,14 @@ const serveStaticMiddleware = (req, res, next) => {
         mimeTypeMap.get(path.extname(fileRelativePath))
     );
     const readStream = fs.createReadStream(fileSourcePath);
+
+    readStream.on('error', err => {
+        if (err.code === 'ENOENT') {
+            return next();
+        } else {
+            console.error('Stream error:', err);
+        }
+    });
     readStream.pipe(res);
 };
 
