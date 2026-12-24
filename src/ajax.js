@@ -53,7 +53,7 @@ export const getPacks = () =>
                 pack.previewUrl = generatePreviewUrl(pack.previewUrl);
                 pack.coverPhoto = {
                     webp: `/images/pack-${id}.webp`,
-                    png: pack.coverPhoto,
+                    original: `${pack.coverPhoto}_small`,
                 };
                 pack.patches = pack.patches.map(patch => {
                     patch.previewUrl = generatePreviewUrl(patch.previewUrl);

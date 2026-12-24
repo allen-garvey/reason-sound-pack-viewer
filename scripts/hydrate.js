@@ -26,16 +26,17 @@ Promise.all([
         return Promise.all([packsPromises, Promise.resolve(imageSet)]);
     })
     .then(([packs, imageSet]) => {
-        const packsThatNeedImages = packs.filter(pack => {
-            const imageName = getPackImageName(pack);
-            return !imageSet.has(imageName);
-        });
-        console.log(
-            `Fetching images for ${packsThatNeedImages.length} pack(s).`
-        );
-        const promises = packsThatNeedImages.map(pack =>
-            getFetchAndSaveImageForPack(pack)
-        );
+        // const packsThatNeedImages = packs.filter(pack => {
+        //     const imageName = getPackImageName(pack);
+        //     return !imageSet.has(imageName);
+        // });
+        // console.log(
+        //     `Fetching images for ${packsThatNeedImages.length} pack(s).`
+        // );
+        // const promises = packsThatNeedImages.map(pack =>
+        //     getFetchAndSaveImageForPack(pack)
+        // );
+        const promises = [];
         promises.push(
             fs.promises.writeFile(
                 path.join(OUTPUT_DIR, 'packs.json'),
